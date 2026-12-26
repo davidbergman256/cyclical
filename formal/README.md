@@ -9,6 +9,9 @@ An organization written as three things: **records** (what it keeps track of), *
 - `index.html`: the interactive page.
 - `test.js`: compares the two checkers on 1,500 random organizations, replays the clinic's six stories, and tries every one- and two-change reorganization.
 
+- `log-test.md`: the plan for testing this on a real practice's log.
+- `rehearsal/`: that test tried on a public purchasing log, with predictions, code and results.
+
 ```bash
 node build.js && lean -o Org.olean Org.lean && LEAN_PATH=. lean Businesses.lean
 ```

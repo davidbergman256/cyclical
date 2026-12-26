@@ -8,6 +8,15 @@ An event log is the list a system keeps of what happened: which entry changed, w
 
 The third is the claim worth money. The first two only make it testable.
 
+## What the rehearsal changed
+
+Step 1 is done; [results here](rehearsal/README.md). The tool found the planted faults, and the rehearsal showed four things to fix before a dental log.
+
+1. **Records must be able to be taken back.** Cancelled appointments and reversed payments are everyday events in a practice, and the model cannot say them.
+2. **Records need instances.** One insurer payment can cover several procedures and one procedure can be paid in parts, so "a payment exists" is too weak. Each record has to say which others it belongs to.
+3. **The vocabulary claim needs two scores.** "Has a place on this map" tests the interview. "Could be added without a new concept" tests the idea. The claim stands or falls on the second, with the same marks; the first is reported beside it.
+4. **Drop needs the software enforces.** A step the system refuses to record early can't be early, so it earns the map no credit.
+
 ## Which practice
 
 One location on Open Dental, with at least 12 months of history and **a separate login for each person**. If the front desk shares a login, the log cannot say who did a step, and the three rules about who (Returns, Independent, Able) cannot be tested. Ask this before anything else.
@@ -42,8 +51,8 @@ The pass marks below are judgment calls, fixed now so they can't move later.
 
 | Claim | Measure on the last 9 months | Pass | Fail |
 | --- | --- | --- | --- |
-| Vocabulary | Share of events, and of *kinds* of event, that have a place | 90% of both | under 75% of kinds |
-| Map | Steps that ran before a record they need | under 5%, and fewer than 99% of shuffled maps | no better than a typical shuffled map |
+| Vocabulary | Share of events, and of *kinds* of event, that need no new concept | 90% of both | under 75% of kinds |
+| Map | Steps that ran before a record they need, counting only needs the software doesn't enforce | under 5%, and fewer than 99% of shuffled maps | no better than a typical shuffled map |
 | Rules | Predicted breaks the owner confirms, against decoys | at least 6 more than the decoys, out of 10 each | no more than the decoys |
 
 Results between pass and fail count as undecided. Kinds are scored as well as events because a few common entries, such as appointment edits, could carry a high total by themselves.
