@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkable organization</title>
+<meta name="claude:search" content="An interactive wiring diagram of three small businesses, with a checker that tests nine structural rules. Hand a step to someone else, delete it or merge roles, and see at once what breaks. Rows are steps, vertical lines are records. White and cobalt, like an engineering datasheet. Also: formal verification of an org chart, workflow soundness, org design simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0e1a,#eceffb);--dim:light-dark(#565d75,#a0a8c4);--line:light-dark(#c9d0e6,#2c3452);--zone:light-dark(#eef2ff,#141a30);--blue:light-dark(#1240e0,#8aa4ff);--red:light-dark(#d3180f,#ff7a70);--strip:#1240e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0;max-width:68ch}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{background:var(--strip);color:#fff;padding-block:22px}
+header h1{font-size:clamp(32px,4.4vw,46px)}
+header p{margin-top:8px;font-size:17px;max-width:92ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 6px}
+.b{border:1.5px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 13px;min-height:44px;cursor:pointer;font-weight:500;text-align:start}
+.b:hover{border-color:var(--ink)}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.go{background:var(--strip);border-color:var(--strip);color:#fff}
+.b:disabled{opacity:.4;cursor:default}
+.gap{flex:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--dim);padding-block:8px 12px}
+.key span{display:inline-flex;gap:7px;align-items:center}
+.main{display:grid;gap:18px;grid-template-areas:"v" "b" "f"}
+.verdict{grid-area:v;background:var(--zone);padding:14px 16px;border-radius:8px}
+.finds{grid-area:f}
+.board{grid-area:b;overflow-x:auto;border-block:1.5px solid var(--ink);position:relative}
+@media(min-width:1080px){.main{grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"b v" "b f";grid-template-rows:auto 1fr}.board{align-self:start}.finds{height:0;min-height:100%;overflow-y:auto;padding-right:8px}}
+@media(max-width:1079px){.board{align-self:start}}
+@media(max-width:1079px){.verdict{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;border-radius:0 0 8px 8px;box-shadow:0 1px 0 var(--line)}}
+.big{font-size:34px}
+.big.bad{color:var(--red)}.big.ok{color:var(--blue)}
+.said{font-size:15px;margin-top:4px;min-height:3em}
+.grid{display:flex;width:max-content;min-width:100%}
+.names{position:sticky;left:0;z-index:2;background:var(--bg);width:222px;flex:none;border-right:1px solid var(--line)}
+.names .top{height:206px;display:flex;align-items:flex-end;padding:0 8px 10px 0;font-size:13px;color:var(--dim)}
+.row{height:48px;padding:3px 4px 3px 0;display:grid;grid-template-columns:minmax(0,1fr) 32px;border-top:1px solid var(--line);align-items:center;cursor:pointer}
+.row.on{background:var(--zone)}
+.row b{font-weight:600;font-size:14.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row.bad b{color:var(--red)}
+.row select{border:0;background:none;padding:0;font-size:13px;color:var(--dim);max-width:100%;cursor:pointer;height:20px}
+.row select.ag{color:var(--blue);font-weight:600}
+.row select option{color:#0b0e1a;background:#fff}
+.row .x{border:0;background:none;color:var(--dim);font-size:19px;cursor:pointer;height:42px;border-radius:6px}
+.row .x:hover{color:var(--red)}
+svg text{font-family:Inter,system-ui,sans-serif}
+#wires{display:block;flex:none}
+@media(max-width:600px){.row{height:62px}.big{font-size:26px}.said{font-size:14px;min-height:0}.verdict{padding:9px 12px}.names{width:150px}.row b{white-space:normal;font-size:13px;max-height:2.3em}.row{grid-template-columns:minmax(0,1fr) 26px}.names .top{font-size:13px}}
+.rules{list-style:none;margin:0 0 14px;padding:0;font-size:14.5px}
+.rules li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.rules li b{color:var(--red)}.rules li i{font-style:normal;color:var(--blue)}
+.rules li.sep{color:var(--dim);font-size:13px;padding-top:12px}
+.f{border-top:1px solid var(--line);padding:10px 0;font-size:14.5px;line-height:1.45}
+.f .b{margin-top:7px;font-size:14px;padding:6px 11px;width:100%}
+.f a{color:inherit;cursor:pointer}
+section{padding-block:clamp(34px,4.5vw,60px)}
+section.z{background:var(--zone)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px;max-width:26ch}
+h3{font-size:20px;margin-bottom:6px}
+.three{display:grid;gap:26px 34px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:24px}
+.three>div{border-top:2px solid var(--ink);padding-top:12px}
+.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.three p{font-size:15.5px}.three p+p{margin-top:8px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15.5px}
+th,td{text-align:start;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+@media(max-width:600px){table,.key,.f,.rules{font-size:14px}th,td{padding-right:8px}}
+.meas{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:4px 12px;margin-top:16px;font-size:15px;align-items:center}
+.tr{height:20px;background:var(--bg);display:flex;border:1px solid var(--line)}
+.tr i{display:block;height:100%}
+.meas b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--strip)}
+.cap{font-size:14px;color:var(--dim);margin-top:10px}
+label.c{display:inline-flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+label.c input{width:20px;height:20px;accent-color:var(--strip)}
+a{color:var(--blue)}
+</style></head><body>
+<header><div class="w"><h1>An organization you can check</h1>
+<p>Each row is a piece of work. Each vertical line is something the business keeps track of. Who does the work is only a label, so you can change it and see at once whether the business still holds together.</p></div></header>
+<div class="w">
+  <div class="bar" id="biz" role="group" aria-label="Business"></div>
+  <div class="bar" style="padding-top:0"><span id="tries" class="bar" style="padding:0;flex:1 1 300px"></span><button class="b" id="undo">Undo</button><button class="b" id="reset">Start over</button></div>
+  <div class="key" id="key"></div>
+  <div class="main">
+    <div class="verdict" aria-live="polite"><div class="big" id="big"></div><p class="said" id="said"></p><button class="b go" id="all" style="margin-top:8px">Repair everything</button></div>
+    <div class="board" tabindex="0" aria-label="Steps and the records they need, see and write"><div class="grid"><div class="names" id="names"></div><svg id="wires" role="img" aria-label="Wiring of steps and records"></svg></div></div>
+    <div class="finds"><label class="c" id="samebox"><input type="checkbox" id="same">Count all agents as one party, because they run on one model</label><ul class="rules" id="rules"></ul><div id="list"></div></div>
+  </div>
+  <p class="cap">The three businesses are the composites from your flow maps, not real companies. Translating them into steps and records was my reading, so a break means one of two things: the business has a gap, or the map is missing a line.</p>
+</div>
+
+<section class="z" style="margin-top:34px"><div class="w"><h2>Four things proved for every organization</h2>
+<p>These hold for any business written in this form, not only the three above. Lean, the proof checker mathematicians use, has verified each one.</p>
+<div class="three four">
+<div><h3>Changing who does the work can’t break the wiring</h3><p>Six of the nine rules never mention a person. Swap a person for an agent and those six stay exactly as they were, so only three need rechecking.</p></div>
+<div><h3>Merging roles helps feedback and hurts independence</h3><p>It can never cut anyone off from their grade. It can never make a self-grader independent. A merge is safe exactly when neither role grades the other.</p></div>
+<div><h3>Outside grades set staffing free</h3><p>If the grade comes from outside (the patient shows up, the bank reports the deposit), nobody can write their own, however the work is split.</p><p>In the clinic, five steps are graded from inside. If one party did everything, it would grade itself on exactly those five.</p></div>
+<div><h3>Unexplained failures mean a missing step</h3><p>If bad outcomes outnumber all the steps’ own errors added together, at least the difference happened somewhere the map doesn’t show.</p></div>
+</div></div></section>
+
+<section><div class="w"><h2>Three things the checker can’t know</h2>
+<div class="three">
+<div><h3>Whether the map matches the business</h3><p>Accurate and concrete are two separate scores. I replayed the clinic’s six patient stories: 88 of 91 events have a place in this map. A map saying “anyone may do anything next” would score 91 of 91 and tell you nothing.</p><p>The second score catches that. This map lets 28 of 462 possible hand-ons happen directly; the empty one lets all 462.</p></div>
+<div><h3>Whether each step is done well</h3><p>That has to be measured, and it takes real cases. Zero errors in 300 runs shows an error rate under 1%, with 95% confidence. Structure can’t shorten that; it can only throw out bad reorganizations before you spend cases on them.</p><p>Of 61,776 two-change reorganizations of the repaired clinic, 67% broke a rule. Checking them all took about a second.</p></div>
+<div><h3>What the business is for</h3><p>Repair the clinic, then delete “Clean and chart gums”. It passes. The list of things owed to the outside has claims, bills and lab orders on it, and nobody wrote down “clean teeth”.</p><p>The checker holds you to what you wrote, not to what you meant.</p></div>
+</div></div></section>
+
+<section class="z"><div class="w"><h2>How to find a step nobody drew</h2>
+<p>A quote is wrong when the insurer pays something other than what the patient was told. Three steps can cause that, and your rollout sets each one’s pass bar. Set how often quotes really turn out wrong:</p>
+<input type="range" id="wrong" min="0" max="15" step="0.5" value="8" aria-label="Share of quotes that turn out wrong">
+<div class="meas" id="meas"></div><p class="said" id="gap" style="font-size:17px;margin-top:14px"></p>
+<p class="cap">The bars are the rollout’s own pass marks: coverage under 1% wrong, quotes under 2%, notes under 0.01%. The share of wrong quotes is an example, since no clinic has been measured.</p></div></section>
+
+<section><div class="w"><h2>What carries over from Lean</h2>
+<table><thead><tr><th>In mathematics</th><th>In an organization</th></tr></thead><tbody>
+<tr><td>The theorem you want to prove</td><td>What the business owes the outside world, plus the nine rules</td></tr>
+<tr><td>A proposed proof, from anyone or any model</td><td>A proposed way of organizing the work, from anyone or any model</td></tr>
+<tr><td>The checker accepts or rejects it in milliseconds</td><td>The same</td></tr>
+<tr><td>Accepted means finished</td><td>Accepted means worth testing. It still has to work on real cases</td></tr>
+<tr><td>Nobody checks that the theorem says what you meant</td><td>The same, and nobody checks that the map matches the business</td></tr>
+</tbody></table>
+<p class="cap">The page’s checker is a second version written in JavaScript. It gave the same answer as Lean on all nine rules for 1,500 randomly altered organizations. The one-model switch reflects a 2025 study of more than 350 language models: on one benchmark, when two models were both wrong they gave the same wrong answer about 60% of the time, against a third by chance (<a href="https://arxiv.org/abs/2506.07962">Kim and others</a>).</p></div></section>
+<script src="orgs.js"></script><script src="check.js"></script>
+<script>
+{
+const $=(i)=>document.getElementById(i),esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TOP=206;let RH=48;let biz="clinic",org,hist=[],same=false,sel=null,said="",pick=null;
+const party=(w)=>same&&org.agents.includes(w)?"model":w,H=(w)=>org.holders[w],R=(r)=>org.records[r]||r,low=(r)=>{const t=R(r);return /^X-/.test(t)?t:t[0].toLowerCase()+t.slice(1)};
+const del=(id)=>(o)=>{const c=copyOrg(o);c.steps=c.steps.filter((s)=>s.id!==id);return c},give=(m)=>(o)=>staff(o,m),merge=(a,b)=>(o)=>{const c=copyOrg(o);c.steps.forEach((s)=>{if(s.who===a)s.who=b});return c};
+const TRY={clinic:[["Run the agent rollout",(o)=>staff(o,o.rollout)],["Merge front desk into treatment coordinator",merge("front","tc")],["Delete “Check coverage”",del("coverage")],["Delete the cleaning",del("clean")]],
+roaster:[["Let an agent taste the coffee",give({taste:"agent"})],["Merge owner and roaster",merge("roaster","owner")],["Delete “Buy green coffee”",del("buy")]],
+studio:[["Technical lead answers the contractor",give({answer:"tech"})],["Merge the two principals",merge("mp","dp")],["Delete “Log hours”",del("hours")]]};
+const key=(v)=>[v.rule,v.step,v.rec].join();
+function tell(v){const s=org.steps.find((x)=>x.id===v.step),n=s?`“${s.name}”`:"",t=v.by&&org.steps.find((x)=>x.id===v.by);
+ return {start:()=>`${n} can’t start: nothing produces the ${low(v.rec)}.`,owed:()=>`The ${low(v.rec)} is owed to the outside, and it never gets made.`,used:()=>`${n} writes the ${low(v.rec)}, and nobody uses it.`,writer:()=>`The ${low(v.rec)} has more than one writer, so nobody owns it.`,
+ graded:()=>`${n} is never graded${/^nothing: /.test(s.how||"")?`: ${s.how.slice(9)}`:""}.`,chased:()=>`After ${n}, nobody would notice if the ${low(v.rec)} never came.`,
+ returns:()=>`${H(s.who)} never sees how ${n} turned out. The ${low(v.rec)} goes to someone else.`,
+ independent:()=>`${n} is graded by the ${low(v.rec)}, and ${t.who===s.who?H(s.who):H(t.who)+" (same model)"} writes that too${t.id===s.id?"":` in “${t.name}”`}.`,
+ able:()=>`${H(s.who)} can’t do ${n}: it takes ${({hands:"physical presence",licence:"a licence",owner:"the owner’s authority"})[s.demand]}.`}[v.rule]()}
+function go(next,label){const a=new Set(check(org,party).map(key));hist.push(org);org=next;const b=check(org,party).map(key),nb=b.filter((k)=>!a.has(k)).length,B=new Set(b),fx=[...a].filter((k)=>!B.has(k)).length;
+ said=`${label}: ${nb?`broke ${nb}`:"broke nothing"}${fx?`, fixed ${fx}`:""}.`;sel=null;pick=null;draw()}
+function load(k){biz=k;org=copyOrg(ORGS[k]);hist=[];sel=pick=null;said="";draw()}
+function mark(k,x,y,c){return {w:`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="${c}"/>`,n:`<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/>`,s:`<circle cx="${x}" cy="${y}" r="3.8" fill="var(--bg)" stroke="${c}" stroke-width="1.8"/>`,g:`<path d="M${x} ${y-7.5}L${x+7.5} ${y}L${x} ${y+7.5}L${x-7.5} ${y}Z" fill="none" stroke="${c}" stroke-width="1.8"/>`}[k]}
+function draw(){
+ RH=innerWidth<=600?62:48;const V=check(org,party),S=org.steps,bad=(rule,step,rec)=>V.some((v)=>v.rule===rule&&(step==null||v.step===step)&&(rec==null||v.rec===rec));
+ $("biz").innerHTML=Object.values(ORGS).map((o)=>`<button class="b" data-b="${o.id}" aria-pressed="${o.id===biz}">${o.name}</button>`).join("");
+ $("tries").innerHTML=TRY[biz].map((t,i)=>`<button class="b" data-t="${i}">${t[0]}</button>`).join("");
+ $("undo").disabled=!hist.length;$("reset").disabled=!hist.length;$("all").hidden=!V.length;$("samebox").hidden=!S.some((s)=>org.agents.includes(s.who));
+ $("big").textContent=V.length?`${V.length} ${V.length===1?"break":"breaks"}`:"Nothing breaks";$("big").className="big "+(V.length?"bad":"ok");
+ const s0=S.find((s)=>s.id===sel);
+ $("said").textContent=pick?tell(pick):s0?`${s0.name}: ${H(s0.who)} needs ${s0.needs.map(low).join(", ")}${s0.sees.length?`; also sees ${s0.sees.map(low).join(", ")}`:""}; writes ${s0.writes.map(low).join(", ")}. ${s0.grade?`Graded by the ${low(s0.grade)}${s0.how&&!/^nothing/.test(s0.how)?`: ${s0.how}`:""}.`:"Nothing grades it."}`:said||(V.length?tell(V[0]):"All nine rules hold.");
+ $("names").innerHTML=`<div class="top">${S.length} steps, ${new Set(S.map((s)=>s.who)).size} parties</div>`+S.map((s)=>`<div class="row${V.some((v)=>v.step===s.id)?" bad":""}${sel===s.id||pick&&pick.step===s.id?" on":""}" data-s="${s.id}"><div><b title="${esc(s.name)}">${esc(s.name)}</b><select id="who-${s.id}" class="${org.agents.includes(s.who)?"ag":""}" aria-label="Who does: ${esc(s.name)}">${Object.entries(org.holders).map(([w,n])=>`<option value="${w}"${w===s.who?" selected":""}>${esc(n)}</option>`).join("")}</select></div><button class="x" data-x="${s.id}" aria-label="Delete ${esc(s.name)}">×</button></div>`).join("");
+ const recs=Object.keys(org.records).filter((r)=>org.arrives.includes(r)||org.leaves.includes(r)||S.some((s)=>[...s.needs,...s.sees,...s.writes,s.grade].includes(r)));
+ const box=document.querySelector(".board").clientWidth-$("names").offsetWidth-2,P=Math.max(16,Math.min(30,(box-30)/recs.length)),W=Math.max(box,recs.length*P+30),Ht=TOP+S.length*RH+14;
+ const X=(r)=>12+recs.indexOf(r)*P+P/2,Y=(i)=>TOP+i*RH+RH/2,ix=(id)=>S.findIndex((s)=>s.id===id);let g="";
+ S.forEach((s,i)=>{if(sel===s.id||pick&&pick.step===s.id)g+=`<rect x="0" y="${TOP+i*RH}" width="${W}" height="${RH}" fill="var(--zone)"/>`;g+=`<line x1="0" x2="${W}" y1="${TOP+i*RH}" y2="${TOP+i*RH}" stroke="var(--line)"/>`});
+ for(const r of recs){const x=X(r),a=org.arrives.includes(r),wr=S.findIndex((s)=>s.writes.includes(r)),us=S.map((s,i)=>[...s.needs,...s.sees,s.grade].includes(r)?i:-1).filter((i)=>i>=0);
+  const red=V.some((v)=>v.rec===r&&["owed","chased","used","writer","start"].includes(v.rule)),hot=pick&&pick.rec===r,c=red?"var(--red)":hot?"var(--blue)":"var(--dim)",sw=hot?2.6:1.2;
+  const first=a?-1:wr,last=Math.max(...us,wr,-1),min=Math.min(...us,1e9);
+  g+=`<text transform="translate(${x+4.5} ${TOP-12}) rotate(-90)" font-size="13" fill="${red?"var(--red)":a?"var(--blue)":"var(--ink)"}" font-weight="${hot||red?600:400}">${esc(R(r))}</text>`;
+  if(a)g+=`<path d="M${x-4} ${TOP-8}h8l-4 6z" fill="${red?"var(--red)":"var(--blue)"}"/>`;
+  if(a||wr>=0)g+=`<line x1="${x}" x2="${x}" y1="${a?TOP-4:Y(first)}" y2="${last<0?TOP:Y(last)}" stroke="${c}" stroke-width="${sw}"/>`;
+  if(!a&&wr>=0&&min<wr)g+=`<line x1="${x}" x2="${x}" y1="${Y(min)}" y2="${Y(wr)}" stroke="${c}" stroke-width="${sw}" stroke-dasharray="3 4"/>`;
+  if(org.leaves.includes(r)&&wr>=0)g+=`<path d="M${x} ${Y(last)}v15m-4 -5l4 6l4 -6" fill="none" stroke="var(--blue)" stroke-width="1.8"/>`}
+ S.forEach((s,i)=>{const y=Y(i),xs=[...s.needs,...s.sees,...s.writes,s.grade].filter((r)=>r&&recs.includes(r)).map(X),dead=bad("start",s.id),ink=dead?"var(--dim)":"var(--ink)",hi=Math.max(...xs);
+  g+=`<line x1="0" x2="${hi}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="1.4" ${dead?'stroke-dasharray="2 4"':""}/>`;
+  s.sees.forEach((r)=>g+=mark("s",X(r),y,ink));s.needs.forEach((r)=>g+=mark("n",X(r),y,bad("start",s.id,r)?"var(--red)":ink));
+  s.writes.forEach((r)=>g+=mark("w",X(r),y,bad("used",s.id,r)||bad("writer",null,r)?"var(--red)":dead?"var(--dim)":"var(--blue)"));
+  if(s.grade&&recs.includes(s.grade))g+=mark("g",X(s.grade),y,bad("returns",s.id)||bad("independent",s.id)?"var(--red)":ink);
+  if(bad("graded",s.id))g+=mark("g",hi+18,y,"var(--red)")+`<text x="${hi+18}" y="${y+4}" font-size="11" text-anchor="middle" fill="var(--red)">?</text>`;
+  for(const v of V)if(v.rule==="independent"&&v.step===s.id){const x=X(v.rec);g+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${Y(ix(v.by))}" stroke="var(--red)" stroke-width="4" opacity=".75"/>`}});
+ $("wires").setAttribute("width",W);$("wires").setAttribute("height",Ht);$("wires").innerHTML=g;
+ const n=(k)=>V.filter((v)=>v.rule===k).length;
+ $("rules").innerHTML=RULES.map(([k,t],i)=>(i===0?'<li class="sep">About the records</li>':i===6?'<li class="sep">About who does the work</li>':"")+`<li><span>${t}</span>${n(k)?`<b>${n(k)}</b>`:"<i>holds</i>"}</li>`).join("");
+ $("list").innerHTML=V.map((v,i)=>{const f=fix(org,v,party);return `<div class="f"><a data-v="${i}" tabindex="0" role="button">${esc(tell(v))}</a>${f?`<button class="b" data-f="${i}">${esc(f.say)}</button>`:""}</div>`}).join("");
+ draw.V=V}
+$("key").innerHTML=[["w","writes","var(--blue)"],["n","needs it to start"],["s","also sees it"],["g","this will show if the step was right"],["g","red: something breaks here","var(--red)"]].map(([k,t,c])=>`<span><svg width="17" height="17" viewBox="0 0 17 17" aria-hidden="true">${mark(k,8.5,8.5,c||"var(--ink)")}</svg>${t}</span>`).join("")+`<span><svg width="12" height="12" aria-hidden="true"><path d="M1 2h10l-5 8z" fill="var(--blue)"/></svg>blue names arrive from outside</span>`;
+document.addEventListener("click",(e)=>{const q=(a)=>{const t=e.target.closest(`[data-${a}]`);return t&&t.dataset[a]};let v;
+ if(v=q("b"))return load(v);if(v=q("t")){const t=TRY[biz][v];return go(t[1](org),t[0])}
+ if(v=q("x")){const s=org.steps.find((x)=>x.id===v);return go(del(v)(org),`Deleted “${s.name}”`)}
+ if(v=q("f")){const f=fix(org,draw.V[v],party);return go(f.org,f.say)}
+ if(v=q("v")){pick=draw.V[v];sel=null;return draw()}
+ if(e.target.closest("select"))return;if(v=q("s")){sel=sel===v?null:v;pick=null;draw()}});
+document.addEventListener("keydown",(e)=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.v)e.target.click()});
+$("names").addEventListener("change",(e)=>{const id=e.target.id.slice(4),w=e.target.value,s=org.steps.find((x)=>x.id===id);go(staff(org,{[id]:w}),`“${s.name}” now done by: ${H(w)}`)});
+$("undo").onclick=()=>{org=hist.pop();said="Undone.";sel=pick=null;draw()};$("reset").onclick=()=>load(biz);
+$("all").onclick=()=>{const r=repair(org,party);go(r.org,`${r.log.length} ${r.log.length===1?"repair":"repairs"}`);if(r.stuck){said+=" The rest needs a decision from you.";draw()}};
+$("same").onchange=(e)=>{same=e.target.checked;said=same?"Agents on one model now count as one party. A model grading its own output isn’t a second opinion.":"";sel=pick=null;draw()};
+function meas(){const w=+$("wrong").value,E=[["Check coverage",1],["Quote the patient",2],["Write note and codes",.01]],sum=3.01,gap=Math.max(0,w-sum),p=(v)=>v/15*100;
+ $("meas").innerHTML=`<div class="tr"><i style="width:${p(w)}%;background:var(--ink)"></i></div><span><b>${w}%</b> wrong</span><div class="tr">${E.map((x,i)=>`<i style="width:${p(x[1])}%;background:var(--blue);opacity:${[1,.6,.3][i]}"></i>`).join("")}<i style="width:${p(gap)}%;background:var(--red)"></i></div><span><b>${sum}%</b> explained</span>`;
+ $("gap").textContent=gap>0?`At least ${+gap.toFixed(1)} in 100 quotes went wrong while all three steps did their job. Something the map doesn’t show is causing them, so go and look there.`:"The three steps’ own errors could explain all of it. The map may be complete."}
+$("wrong").oninput=meas;meas();
+const boot=(d)=>{if(d&&d.org&&ORGS[d.biz]){biz=d.biz;org=d.org;same=!!d.same;$("same").checked=same;draw()}else load("clinic")};
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({biz,org,same}));if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+let lw=0;const ro=new ResizeObserver(()=>{const w=document.querySelector(".board").clientWidth;if(org&&w!==lw){lw=w;draw()}});ro.observe(document.querySelector(".board"));
+}
+</script></body></html>
