@@ -20,6 +20,8 @@ Scored once on 184,461 order lines (1,145,551 entries) that started April to Dec
 
 By the mark set beforehand, the tool passes. The map does not: a published description names under half the kinds of thing the software records.
 
+**The two 100% scores were close to guaranteed.** The same author wrote the faults and the checker, and those faults are exactly what it looks for. They show the code works, not that the rules matter.
+
 **The missing-receipt pass hides a hole.** Of paid lines, 96% have exactly one receipt, and there every deletion is found. On lines with several receipts it is 2.2% (119 of 5,358), because the model asks whether *a* receipt exists, not whether there is one for each invoice.
 
 **The low early-step rate is partly the software's doing.** 11 of the 20 needs were never broken once, most likely because the system refuses to record the step. Those tell us nothing about the map.
@@ -31,6 +33,7 @@ By the mark set beforehand, the tool passes. The map does not: a published descr
 - **Nothing can be taken back.** 6.4% of lines have a cancelled, deleted or reinstated record. The checker flags 462 lines as paid before any receipt, but 341 of them never got a receipt and have a cancelled invoice, so "clearing" there is probably closing out the cancelled invoice and not a payment. It also misses 61 lines paid when every receipt so far had been cancelled.
 - **Counting is only half a fix.** Requiring as many live receipts as live invoices finds 45% of deleted receipts on lines with several, and flags 0.7% of all paid lines. One invoice can cover several receipts, so each record needs to say which others it belongs to.
 - **Who does what is cleanly separated in one place and not in another.** 219 people record receipts, 23 record invoices, and nobody does both. But 42 people recorded receipts for orders they had created themselves, on 3,717 lines (2.0%); five of them account for 72%. Whether that costs the company anything is not in the log.
+- **Orders have more than one author.** 36% of changes to an order (9,206 of 25,821) were made by someone other than whoever created it.
 
 ## Running it
 

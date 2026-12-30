@@ -24,3 +24,7 @@ const w={},cm={};let tot=0;for(const c of s)if(check(c).includes("independent or
 console.log("self-received lines",tot,"by",Object.keys(w).length,"people; top",Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,5).join(" "),cm);
 // what the unpaid-without-receipt lines look like
 const nr=s.filter(c=>c.cat==="before"&&check(c).includes("early clear receipt"));console.log("cleared before any receipt",nr.length,"receipt came later",nr.filter(c=>c.ev.some(e=>e[1]===REC[0])).length,"never",nr.filter(c=>!c.ev.some(e=>e[1]===REC[0])).length,"of never: invoice later cancelled",nr.filter(c=>!c.ev.some(e=>e[1]===REC[0])&&c.ev.some(e=>/^Cancel.*Invoice/.test(e[1]))).length);
+// How often is an order changed by someone other than whoever created it?
+{ const { LABEL } = require("./labels.js"); let changes = 0, other = 0;
+  for (const c of sets.scored) { const by = new Set(c.ev.filter((e) => e[1] === "Create Purchase Order Item").map((e) => e[2])); for (const e of c.ev) if (LABEL[e[1]]?.[0] === "redo" && LABEL[e[1]][1] === "create") { changes++; other += !by.has(e[2]); } }
+  console.log("order changes by someone other than the creator", P(other, changes)); }
